@@ -87,6 +87,30 @@ make ui-verify   # fail if the committed bundle is stale
 machine with no Node. CI rebuilds it and fails if it differs from what is
 committed, so a console lagging its own source cannot ship.
 
+`make ui-dev` runs Vite with `/api` proxied to `ANAMNESIA_URL`, which is the
+same shape the binary serves, so the browser is same-origin either way.
+
+### Layout
+
+```
+ui/src/
+  api/          the server contract, the transports, the query hooks
+  components/
+    ui/         design-system primitives with no domain knowledge
+    layout/     the shell, top bar and navigation
+    activity/   worker lane, trace feed, trace strip, step timeline
+    memory/     the stored-memory tables
+    figures/    the SVG visualisations
+    constellation/  the artifact ring
+  lib/          pure logic: formatting, tone mapping, strip maths, diagnostics
+  views/        one file per screen, composing the above
+  styles/       the design tokens
+```
+
+`ui/src/api/types.ts` is the contract, and the only definition of a server
+shape in the console. It is not generated from the Go types, so a change to
+a response shape has to be made in both places.
+
 ## See also
 
 - [CLI reference](reference-cli)
