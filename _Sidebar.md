@@ -5,6 +5,7 @@
 - [Configuring](configuration)
 - [Memory model](memory-model)
 - [Hooks](hooks)
+- [Console](console)
 - [Extraction](extraction)
 - [Retrieval](retrieval)
 - [Troubleshooting](troubleshooting)

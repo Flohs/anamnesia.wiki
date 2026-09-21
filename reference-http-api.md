@@ -16,6 +16,13 @@ Authorization: Bearer <token>
 
 `/v1/health` stays unauthenticated so a load balancer can probe it.
 
+A browser cannot send that header, so the console authenticates with a
+cookie instead. `anamnesia ui` posts the token to `/v1/console/session`,
+gets a single-use link, and the server exchanges it for an HttpOnly session
+cookie that `protect` accepts wherever it accepts a bearer token. This is
+also why it is a cookie rather than a header: `/v1/activity/stream` is
+consumed by an `EventSource`, which cannot set headers at all.
+
 With `server.addr` on loopback and no token set, nothing outside your machine
 can reach the API. Binding anything else without a token exposes your memory.
 See [SECURITY.md](https://github.com/Flohs/anamnesia/blob/main/SECURITY.md).
@@ -144,6 +151,16 @@ where the surprise gate's verdict is readable:
 gate   Kept: the nearest memory scores 0.71, below the 0.93 threshold
 gate   Skipped: an existing memory already covers this
 ```
+
+---
+
+## Console
+
+### `POST /v1/console/session`
+Mint a single-use link for the embedded console. Protected, so holding the
+server token is what buys a session. Returns `{"nonce": "..."}`; open
+`<server>/?k=<nonce>` to trade it for a session cookie. The link expires in
+five minutes and works once. `anamnesia ui` does all of this for you.
 
 ---
 

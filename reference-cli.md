@@ -101,6 +101,18 @@ Show the server log.
 | `-f` | Follow |
 | `-n` | How many lines |
 
+### `anamnesia ui`
+Open the console in a browser. Starts the stack first if it is not already
+running.
+
+| Flag | Effect |
+|---|---|
+| `--no-open` | Print the URL instead of opening a browser |
+
+The console is served by the running server, from a bundle inside this
+binary, so there is nothing else to install and no second port. See
+[Console](console).
+
 ---
 
 ## Configuration

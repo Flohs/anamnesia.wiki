@@ -5,9 +5,9 @@ For working on the code. For running it, see
 
 ## One binary, three roles
 
-`anamnesia` is the CLI, the Claude Code hooks, and the memory server. All
-three are the same executable running on the host, so they cannot end up on
-different versions. This is not a convenience: a hook written by version A
+`anamnesia` is the CLI, the Claude Code hooks, the memory server and the
+console. All of them are the same executable running on the host, so they
+cannot end up on different versions. This is not a convenience: a hook written by version A
 talking to a server running version B is a class of bug that simply does not
 exist here.
 
@@ -34,12 +34,41 @@ internal/
   mcp/                  the MCP tool surface
   embed/ llm/ pii/      provider adapters
   activity/             traces
+  ui/                   the console handler and the bundle it embeds
+ui/                     the console's source (React, Vite, Tailwind)
 pkg/anamnesia/          the public types
 ```
 
 `~/.anamnesia/` holds user state: `config.toml`, `server.log`, `server.pid`,
 `hooks.log`, `offsets/`, `completions/`. Override the root with
 `ANAMNESIA_HOME`, which is what the tests use.
+
+## The console is part of the binary
+
+`internal/ui` embeds the built bundle with `go:embed` and serves it from the
+same `http.ServeMux` as the API: `/` is the console, `/api/` strips its
+prefix and re-enters the mux, and anything unmatched under `/v1/`, `/api/`
+or `/mcp` is a 404 rather than a web page returned with a 200.
+
+It was a separate container once. That container's Node server did exactly
+two things, serve the static files and proxy `/api` with the server token
+attached, and in-process there is nothing to proxy and nothing to attach.
+
+Two consequences worth knowing:
+
+- **`internal/ui/dist` is build output kept in git.** `go:embed` needs it at
+  compile time and `go install` has to work without Node, so it is
+  committed. Nothing in the Go build rebuilds it, which means a UI change
+  that was never rebuilt would ship a binary serving the previous console
+  with every check green. `make ui-verify` rebuilds and diffs it, and both
+  CI and the release workflow run that. Vite's output is byte-identical for
+  a fixed lockfile and node image, which is what makes it a real gate.
+- **The console authenticates with a cookie, not a header.** `/v1/activity/stream`
+  is read by an `EventSource`, which cannot set request headers, so a token
+  held in page JavaScript would leave the live feed failing on its own.
+  `anamnesia ui` posts the server token to `/v1/console/session` for a
+  single-use link, and the server trades that for an HttpOnly cookie that
+  `protect` accepts. See [Console](console).
 
 ## settings.go is the only place settings exist
 
