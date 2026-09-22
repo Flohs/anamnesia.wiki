@@ -261,6 +261,11 @@ Measure retrieval against the built-in fixture corpus.
 | `--k` | How many hits to request per query |
 | `--keep` | Leave the ingested corpus in place |
 
+Exits non-zero when any source failed to extract, because a corpus that was
+never built is not a measurement of retrieval. Pointed at a model whose
+schema it could not satisfy, it used to report recall 0.000 over 40 failed
+sources and exit 0.
+
 For LongMemEval, see [Retrieval](retrieval#running-it-yourself).
 
 ---

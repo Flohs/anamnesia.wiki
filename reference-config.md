@@ -84,6 +84,31 @@ Per-request HTTP timeout. Raise it a lot for a cold local model.
 
 ---
 
+### `llm.reasoning_effort`
+One of `minimal`, `low`, `medium`, `high`, or empty. Default: empty.
+Env: `ANAMNESIA_LLM_REASONING_EFFORT`.
+
+How hard a reasoning model thinks before answering. Empty sends nothing and
+leaves the model's own default, which is the right setting for a model that
+does not reason. The `anthropic` provider ignores it.
+
+It matters more than it sounds for the gpt-5 line. Measured on
+`openai/gpt-5-nano`, 2026-09-22, one extraction call:
+
+| effort | time | operations | reasoning tokens |
+|---|---|---|---|
+| unset | 24.7s | **0** | 1472 |
+| `high` | 16.3s | **0** | 1472 |
+| `low` | 8.7s | 4 | 448 |
+| `minimal` | 2.3s | 1 | 0 |
+
+Left to itself the model spent its whole token budget thinking and emitted
+no operations at all, which reads as "nothing worth remembering" rather than
+as a misconfiguration. If you point `llm.model` at a reasoning model, set
+this. `low` is the sensible starting point.
+
+---
+
 ## embed
 
 ### `embed.provider`
